@@ -22,10 +22,10 @@ func main() {
 	}
 
 	//db connection
-	ctx := context.Background()
+	dbCtx := context.Background()
 	db := repo.DbClient{
 		URL:envVars.DbUrl,
-		Ctx: ctx,
+		Ctx: dbCtx,
 	}
 
 	dbClient, err := db.Connect()

@@ -71,7 +71,7 @@ func (ucs *UserCarService) CreateCar(ctx context.Context, car domain.Car, userID
 	}
 	
 	if car.Year > time.Now().Year() {
-		return fmt.Errorf("%w: year", ErrMissingField)
+		return fmt.Errorf("%w: year", ErrInvalidYear)
 	}
 
 
@@ -83,7 +83,7 @@ func (ucs *UserCarService) UpdateCar(ctx context.Context, car domain.Car, userID
 		return fmt.Errorf("%w: carId", ErrMissingField)
 	}
 
-	if car.Id == "" {
+	if userID == "" {
 		return fmt.Errorf("%w: userId", ErrMissingField)
 	}
 

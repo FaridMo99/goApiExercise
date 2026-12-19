@@ -71,20 +71,17 @@ func (cr *CarRepository) GetByID(ctx context.Context, carId string) (domain.Car,
  return car,nil
 }
 
-func (cr *CarRepository) Create(ctx context.Context, car domain.Car) error{
-
-	_, err := cr.db.ExecContext(ctx, "INSERT INTO cars (id, brand, year, model, color, imageUrl) VALUES ($1, $2, $3, $4, $5, $6)")
-
-	if err != nil {
+func (cr *CarRepository) Create(ctx context.Context, car domain.Car) error {
+	const query = `INSERT INTO cars (id, brand, year, model, color, imageUrl) VALUES ($1, $2, $3, $4, $5, $6)`
+	if _, err := cr.db.ExecContext(ctx, query, car.Id, car.Brand, car.Year, car.Model, car.Color, car.ImageUrl); err != nil {
 		return fmt.Errorf("create car: %w", err)
 	}
-
- return nil
+	return nil
 }
 
-func (cr *CarRepository) Update(ctx context.Context, car domain.Car) error{
-	const query = `UPDATE cars SET id = $1, brand = $2, model = $3, year = $4, imageUrl = $5, color = $6 WHERE id = $3`
-	res, err := cr.db.ExecContext(ctx, query, car.Id, car.Brand, car.Model, car.Year, car.ImageUrl, car.Color)
+func (cr *CarRepository) Update(ctx context.Context, car domain.Car) error {
+	const query = `UPDATE cars SET brand = $2, model = $3, year = $4, color = $5, imageUrl = $6 WHERE id = $1`
+	res, err := cr.db.ExecContext(ctx, query, car.Id, car.Brand, car.Model, car.Year, car.Color, car.ImageUrl)
 	if err != nil {
 		return fmt.Errorf("update car: %w", err)
 	}

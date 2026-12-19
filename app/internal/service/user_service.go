@@ -2,17 +2,10 @@ package service
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"github.com/FaridMo99/goApiExercise/app/internal/domain"
 	"github.com/FaridMo99/goApiExercise/app/internal/repo"
-)
-
-var (
-	ErrMissingField    = errors.New("missing required field")
-	ErrInvalidAge      = errors.New("user must be at least 18")
-	ErrNoChangedFields = errors.New("no fields provided to update")
 )
 
 type UserService struct {
