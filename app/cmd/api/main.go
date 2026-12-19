@@ -1,14 +1,18 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"log"
 	"net/http"
 
 	"github.com/FaridMo99/goApiExercise/app/internal/config"
+	"github.com/FaridMo99/goApiExercise/app/internal/repo"
 )
 
 func main() {
+
+//config loading
 	envVars, err := config.LoadEnv()
 
 	if err != nil {
@@ -17,9 +21,22 @@ func main() {
 		}
 	}
 
+	//db connection
+	ctx := context.Background()
+	db := repo.DbClient{
+		URL:envVars.DbUrl,
+		Ctx: ctx,
+	}
+
+	dbClient, err := db.Connect()
+
+	if err != nil {
+		log.Printf(err.Error())
+	}
+
+
+//http server
 	mux := http.DefaultServeMux
-
-
 	http.ListenAndServe(":" + envVars.Port, mux)
 
 }
