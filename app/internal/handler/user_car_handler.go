@@ -10,7 +10,7 @@ import (
 	"github.com/FaridMo99/goApiExercise/app/internal/service"
 )
 
-const maxUserCarBodyBytes int64 = 1 << 20 
+const maxUserCarBodyBytes int64 = 1 << 20
 
 type UserCarHandler struct {
 	userCars service.UserCarOperations

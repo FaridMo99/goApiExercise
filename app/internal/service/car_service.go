@@ -22,7 +22,7 @@ type CarOperations interface {
 }
 
 func NewCarService(repo repo.CarStore) *CarService {
-	return &CarService{repo:repo}
+	return &CarService{repo: repo}
 }
 
 func (cs *CarService) GetAll(ctx context.Context) ([]domain.Car, error) {
@@ -30,7 +30,7 @@ func (cs *CarService) GetAll(ctx context.Context) ([]domain.Car, error) {
 }
 
 func (cs *CarService) GetByID(ctx context.Context, carID string) (domain.Car, error) {
-		if carID == "" {
+	if carID == "" {
 		return domain.Car{}, fmt.Errorf("%w: id", ErrMissingField)
 	}
 	return cs.repo.GetByID(ctx, carID)
@@ -55,17 +55,16 @@ func (cs *CarService) Create(ctx context.Context, car domain.Car) error {
 	if car.Model == "" {
 		return fmt.Errorf("%w: model", ErrMissingField)
 	}
-	
+
 	if car.Year > time.Now().Year() {
 		return fmt.Errorf("%w: year", ErrMissingField)
 	}
-
 
 	return cs.repo.Create(ctx, car)
 }
 
 func (cs *CarService) Update(ctx context.Context, car domain.Car) error {
-		if car.Id == "" {
+	if car.Id == "" {
 		return fmt.Errorf("%w: id", ErrMissingField)
 	}
 

@@ -2,6 +2,7 @@ package handler
 
 import (
 	"bytes"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"log"
@@ -37,11 +38,15 @@ func writeError(w http.ResponseWriter, err error) {
 		errors.Is(err, service.ErrInvalidUserID),
 		errors.Is(err, service.ErrNoChangedFields):
 		writeJSON(w, http.StatusBadRequest, errorResponse{Error: err.Error()})
+
 	case errors.Is(err, service.ErrNotFound),
-		errors.Is(err, service.ErrCarNotFound):
+		errors.Is(err, service.ErrCarNotFound),
+		errors.Is(err, sql.ErrNoRows):
 		writeJSON(w, http.StatusNotFound, errorResponse{Error: err.Error()})
+
 	case errors.Is(err, service.ErrCarAlreadyExists):
 		writeJSON(w, http.StatusConflict, errorResponse{Error: err.Error()})
+
 	default:
 		log.Printf("internal error: %v", err)
 		writeJSON(w, http.StatusInternalServerError, errorResponse{Error: "internal server error"})

@@ -10,11 +10,11 @@ import (
 )
 
 type UserCarRepository struct {
-	db *sql.DB
+	Db *sql.DB
 }
 
 func NewUserCarRepository(db *sql.DB) *UserCarRepository {
-	return &UserCarRepository{db: db}
+	return &UserCarRepository{Db: db}
 }
 
 type UserCarStore interface {
@@ -34,7 +34,7 @@ func (ucr *UserCarRepository) GetAllCarsByUserID(ctx context.Context, userID str
 		ORDER BY c.id
 	`
 
-	rows, err := ucr.db.QueryContext(ctx, query, userID)
+	rows, err := ucr.Db.QueryContext(ctx, query, userID)
 	if err != nil {
 		return nil, fmt.Errorf("query cars for user %s: %w", userID, err)
 	}
@@ -65,7 +65,7 @@ func (ucr *UserCarRepository) GetCarByUserIDandCarID(ctx context.Context, userID
 	`
 
 	var car domain.Car
-	err := ucr.db.QueryRowContext(ctx, query, userID, carID).Scan(&car.Id, &car.Brand, &car.Model, &car.Year, &car.Color, &car.ImageUrl)
+	err := ucr.Db.QueryRowContext(ctx, query, userID, carID).Scan(&car.Id, &car.Brand, &car.Model, &car.Year, &car.Color, &car.ImageUrl)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return domain.Car{}, fmt.Errorf("car %s for user %s: %w", carID, userID, err)
@@ -77,7 +77,7 @@ func (ucr *UserCarRepository) GetCarByUserIDandCarID(ctx context.Context, userID
 }
 
 func (ucr *UserCarRepository) CreateCar(ctx context.Context, car domain.Car, userID string) error {
-	tx, err := ucr.db.BeginTx(ctx, nil)
+	tx, err := ucr.Db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin tx for create car: %w", err)
 	}
@@ -113,7 +113,7 @@ func (ucr *UserCarRepository) UpdateCar(ctx context.Context, car domain.Car, use
 		  )
 	`
 
-	res, err := ucr.db.ExecContext(ctx, query, car.Brand, car.Model, car.Year, car.Color, car.ImageUrl, car.Id, userID)
+	res, err := ucr.Db.ExecContext(ctx, query, car.Brand, car.Model, car.Year, car.Color, car.ImageUrl, car.Id, userID)
 	if err != nil {
 		return fmt.Errorf("update user car: %w", err)
 	}
@@ -125,7 +125,7 @@ func (ucr *UserCarRepository) UpdateCar(ctx context.Context, car domain.Car, use
 }
 
 func (ucr *UserCarRepository) DeleteCar(ctx context.Context, carID string, userID string) error {
-	tx, err := ucr.db.BeginTx(ctx, nil)
+	tx, err := ucr.Db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin tx for delete car: %w", err)
 	}

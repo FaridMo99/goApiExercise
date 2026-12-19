@@ -7,24 +7,25 @@ import (
 	"net/http"
 
 	"github.com/FaridMo99/goApiExercise/app/internal/config"
+	"github.com/FaridMo99/goApiExercise/app/internal/handler"
 	"github.com/FaridMo99/goApiExercise/app/internal/repo"
 )
 
 func main() {
 
-//config loading
+	//config loading
 	envVars, err := config.LoadEnv()
 
 	if err != nil {
 		if errors.Is(err, config.ErrEnvVarNotSet) {
-			log.Printf("%v",err.Error())
+			log.Printf("%v", err.Error())
 		}
 	}
 
 	//db connection
 	dbCtx := context.Background()
 	db := repo.DbClient{
-		URL:envVars.DbUrl,
+		URL: envVars.DbUrl,
 		Ctx: dbCtx,
 	}
 
@@ -35,10 +36,9 @@ func main() {
 	}
 	defer dbClient.Close()
 
-	
-
-//http server
+	//http server
 	mux := http.DefaultServeMux
-	http.ListenAndServe(":" + envVars.Port, mux)
+	handler.RunApi(mux, dbClient)
+	http.ListenAndServe(":"+envVars.Port, mux)
 
 }

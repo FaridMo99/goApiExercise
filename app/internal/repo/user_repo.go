@@ -10,11 +10,11 @@ import (
 )
 
 type UserRepository struct {
-	db *sql.DB
+	Db *sql.DB
 }
 
 func NewUserRepository(db *sql.DB) *UserRepository {
-	return &UserRepository{db: db}
+	return &UserRepository{Db: db}
 }
 
 type UserStore interface {
@@ -28,7 +28,7 @@ type UserStore interface {
 func (ur *UserRepository) GetAll(ctx context.Context) ([]domain.User, error) {
 	const query = `SELECT id, username, age FROM users ORDER BY id`
 
-	rows, err := ur.db.QueryContext(ctx, query)
+	rows, err := ur.Db.QueryContext(ctx, query)
 	if err != nil {
 		return nil, fmt.Errorf("query users: %w", err)
 	}
@@ -54,7 +54,7 @@ func (ur *UserRepository) GetByID(ctx context.Context, userID string) (domain.Us
 	const query = `SELECT id, username, age FROM users WHERE id = $1`
 
 	var user domain.User
-	err := ur.db.QueryRowContext(ctx, query, userID).Scan(&user.Id, &user.Username, &user.Age)
+	err := ur.Db.QueryRowContext(ctx, query, userID).Scan(&user.Id, &user.Username, &user.Age)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return domain.User{}, fmt.Errorf("user %s: %w", userID, err)
@@ -67,7 +67,7 @@ func (ur *UserRepository) GetByID(ctx context.Context, userID string) (domain.Us
 
 func (ur *UserRepository) Create(ctx context.Context, user domain.User) error {
 	const query = `INSERT INTO users (id, username, age) VALUES ($1, $2, $3)`
-	if _, err := ur.db.ExecContext(ctx, query, user.Id, user.Username, user.Age); err != nil {
+	if _, err := ur.Db.ExecContext(ctx, query, user.Id, user.Username, user.Age); err != nil {
 		return fmt.Errorf("create user: %w", err)
 	}
 	return nil
@@ -75,7 +75,7 @@ func (ur *UserRepository) Create(ctx context.Context, user domain.User) error {
 
 func (ur *UserRepository) Update(ctx context.Context, user domain.User) error {
 	const query = `UPDATE users SET username = $1, age = $2 WHERE id = $3`
-	res, err := ur.db.ExecContext(ctx, query, user.Username, user.Age, user.Id)
+	res, err := ur.Db.ExecContext(ctx, query, user.Username, user.Age, user.Id)
 	if err != nil {
 		return fmt.Errorf("update user: %w", err)
 	}
@@ -87,7 +87,7 @@ func (ur *UserRepository) Update(ctx context.Context, user domain.User) error {
 
 func (ur *UserRepository) Delete(ctx context.Context, userID string) error {
 	const query = `DELETE FROM users WHERE id = $1`
-	res, err := ur.db.ExecContext(ctx, query, userID)
+	res, err := ur.Db.ExecContext(ctx, query, userID)
 	if err != nil {
 		return fmt.Errorf("delete user: %w", err)
 	}

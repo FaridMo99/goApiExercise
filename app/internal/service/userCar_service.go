@@ -13,7 +13,7 @@ type UserCarService struct {
 	repo repo.UserCarRepository
 }
 
-type UserCarOperations interface{
+type UserCarOperations interface {
 	GetAllCarsByUserID(ctx context.Context, userID string) ([]domain.Car, error)
 	GetCarByUserIDandCarID(ctx context.Context, userID string, carID string) (domain.Car, error)
 	CreateCar(ctx context.Context, car domain.Car, userID string) error
@@ -22,12 +22,12 @@ type UserCarOperations interface{
 }
 
 func NewUserCarService(repo repo.UserCarRepository) *UserCarService {
-	return &UserCarService{repo:repo}
+	return &UserCarService{repo: repo}
 }
 
 func (ucs *UserCarService) GetAllCarsByUserID(ctx context.Context, userID string) ([]domain.Car, error) {
 	if userID == "" {
-		return nil,fmt.Errorf("%w: userId", ErrMissingField)
+		return nil, fmt.Errorf("%w: userId", ErrMissingField)
 	}
 
 	return ucs.repo.GetAllCarsByUserID(ctx, userID)
@@ -47,7 +47,7 @@ func (ucs *UserCarService) GetCarByUserIDandCarID(ctx context.Context, userID st
 }
 
 func (ucs *UserCarService) CreateCar(ctx context.Context, car domain.Car, userID string) error {
-		if userID == "" {
+	if userID == "" {
 		return fmt.Errorf("%w: userId", ErrMissingField)
 	}
 
@@ -69,11 +69,10 @@ func (ucs *UserCarService) CreateCar(ctx context.Context, car domain.Car, userID
 	if car.Model == "" {
 		return fmt.Errorf("%w: model", ErrMissingField)
 	}
-	
+
 	if car.Year > time.Now().Year() {
 		return fmt.Errorf("%w: year", ErrInvalidYear)
 	}
-
 
 	return ucs.repo.CreateCar(ctx, car, userID)
 }
@@ -99,7 +98,7 @@ func (ucs *UserCarService) DeleteCar(ctx context.Context, carID string, userID s
 		return fmt.Errorf("%w: carId", ErrMissingField)
 	}
 
-		if userID == "" {
+	if userID == "" {
 		return fmt.Errorf("%w: userId", ErrMissingField)
 	}
 
