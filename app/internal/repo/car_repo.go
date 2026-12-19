@@ -3,6 +3,8 @@ package repo
 import (
 	"context"
 	"database/sql"
+	"errors"
+	"fmt"
 
 	"github.com/FaridMo99/goApiExercise/app/internal/domain"
 )
@@ -23,22 +25,83 @@ type CarStore interface {
 	Delete(ctx context.Context, carID string) error
 }
 
-func (ur *CarRepository) GetAll(ctx context.Context) ([]domain.Car, error){
- return nil,nil
+func (cr *CarRepository) GetAll(ctx context.Context) ([]domain.Car, error){
+	rows, err := cr.db.QueryContext(ctx, "SELECT * FROM car")
+
+	if err != nil {
+		return []domain.Car{}, fmt.Errorf("querying db failed: %w", err)
+	}
+	defer rows.Close()
+
+	var cars []domain.Car
+
+	for rows.Next() {
+		var car domain.Car
+
+		err := rows.Scan(&car)
+
+		if err != nil {
+			return []domain.Car{}, fmt.Errorf("scanning row failed: %w", err)
+		}
+		cars = append(cars, car)
+
+	}
+
+		if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate cars: %w", err)
+	}
+
+ return cars,nil
 }
 
-func (ur *CarRepository) GetByID(ctx context.Context, carId string) (domain.Car, error){
- return domain.Car{},nil
+func (cr *CarRepository) GetByID(ctx context.Context, carId string) (domain.Car, error){
+	row := cr.db.QueryRowContext(ctx, "SELECT * FROM cars WHERE id = $1", carId)
+
+	var car domain.Car
+
+	err := row.Scan(&car)
+
+		if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return domain.Car{}, fmt.Errorf("car %s: %w", carId, err)
+		}
+		return domain.Car{}, fmt.Errorf("get car by id: %w", err)
+	}
+
+ return car,nil
 }
 
-func (ur *CarRepository) Create(ctx context.Context, car domain.Car) error{
+func (cr *CarRepository) Create(ctx context.Context, car domain.Car) error{
+
+	_, err := cr.db.ExecContext(ctx, "INSERT INTO cars (id, brand, year, model, color, imageUrl) VALUES ($1, $2, $3, $4, $5, $6)")
+
+	if err != nil {
+		return fmt.Errorf("create car: %w", err)
+	}
+
  return nil
 }
 
-func (ur *CarRepository) Update(ctx context.Context, car domain.Car) error{
- return nil
+func (cr *CarRepository) Update(ctx context.Context, car domain.Car) error{
+	const query = `UPDATE cars SET id = $1, brand = $2, model = $3, year = $4, imageUrl = $5, color = $6 WHERE id = $3`
+	res, err := cr.db.ExecContext(ctx, query, car.Id, car.Brand, car.Model, car.Year, car.ImageUrl, car.Color)
+	if err != nil {
+		return fmt.Errorf("update car: %w", err)
+	}
+	if n, err := res.RowsAffected(); err == nil && n == 0 {
+		return sql.ErrNoRows
+	}
+	return nil
 }
 
-func (ur *CarRepository) Delete(ctx context.Context, carId string) error{
- return nil
+func (cr *CarRepository) Delete(ctx context.Context, carId string) error{
+		const query = `DELETE FROM cars WHERE id = $1`
+	res, err := cr.db.ExecContext(ctx, query, carId)
+	if err != nil {
+		return fmt.Errorf("delete car: %w", err)
+	}
+	if n, err := res.RowsAffected(); err == nil && n == 0 {
+		return sql.ErrNoRows
+	}
+	return nil
 }

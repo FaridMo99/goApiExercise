@@ -23,22 +23,22 @@ type UserCarStore interface {
 	DeleteCar(ctx context.Context, carID string, userID string) error
 }
 
-func (ur *UserCarRepository) GetAllCarsByUserID(ctx context.Context, userID string) ([]domain.Car, error){
+func (ucr *UserCarRepository) GetAllCarsByUserID(ctx context.Context, userID string) ([]domain.Car, error){
  return nil,nil
 }
 
-func (ur *UserCarRepository) GetCarByUserIDandCarID(ctx context.Context, userID string, carID string) (domain.Car, error){
+func (ucr *UserCarRepository) GetCarByUserIDandCarID(ctx context.Context, userID string, carID string) (domain.Car, error){
  return domain.Car{},nil
 }
 
-func (ur *UserCarRepository) CreateCar(ctx context.Context, car domain.Car, userID string) error{
+func (ucr *UserCarRepository) CreateCar(ctx context.Context, car domain.Car, userID string) error{
  return nil
 }
 
-func (ur *UserCarRepository) UpdateCar(ctx context.Context, car domain.Car, userID string) error{
+func (ucr *UserCarRepository) UpdateCar(ctx context.Context, car domain.Car, userID string) error{
  return nil
 }
 
-func (ur *UserCarRepository) DeleteCar(ctx context.Context, carID string, userID string) error{
+func (ucr *UserCarRepository) DeleteCar(ctx context.Context, carID string, userID string) error{
  return nil
 }
