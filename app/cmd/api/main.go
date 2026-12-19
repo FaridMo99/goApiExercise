@@ -31,9 +31,11 @@ func main() {
 	dbClient, err := db.Connect()
 
 	if err != nil {
-		log.Printf(err.Error())
+		log.Println(err.Error())
 	}
+	defer dbClient.Close()
 
+	
 
 //http server
 	mux := http.DefaultServeMux
